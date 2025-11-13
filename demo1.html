@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Trò Trùng Số Tình Duyên 💖</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Poppins", "Segoe UI", sans-serif;
+    background: linear-gradient(160deg, #ffb6c1, #ffc0cb, #ffe0e6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .container {
+    background: #fff;
+    width: 90%;
+    max-width: 400px;
+    border-radius: 25px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    text-align: center;
+    padding: 25px 20px 35px;
+    position: relative;
+  }
+  h2 {
+    color: #ff4d79;
+    margin: 5px 0 10px;
+    font-size: 1.4rem;
+  }
+  p {
+    color: #555;
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+  }
+  .buttons {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+  button {
+    background: #ff7ca3;
+    border: none;
+    border-radius: 15px;
+    padding: 14px 22px;
+    font-size: 1.1rem;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    transition: 0.2s;
+    width: 110px;
+  }
+  button:active {
+    transform: scale(0.96);
+    background: #ff5d87;
+  }
+  .result {
+    font-weight: bold;
+    color: #ff4d79;
+    margin-top: 5px;
+    font-size: 1.1rem;
+  }
+  #message {
+    color: #d6336c;
+    font-size: 1rem;
+    font-weight: 600;
+    min-height: 28px;
+  }
+  .heart {
+    position: absolute;
+    color: #ff4d79;
+    animation: floatUp 2.5s ease-in forwards;
+    font-size: 22px;
+    pointer-events: none;
+  }
+  @keyframes floatUp {
+    0% {opacity: 1; transform: translateY(0);}
+    100% {opacity: 0; transform: translateY(-120px);}
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h2>💞 Trò Trùng Số Tình Duyên 💞</h2>
+    <p>Bấm cùng lúc — nếu trùng là còn duyên nha!</p>
+
+    <div class="buttons">
+      <div>
+        <div>Người A</div>
+        <button id="btnA">Bấm A</button>
+        <div id="valA" class="result">-</div>
+      </div>
+      <div>
+        <div>Người B</div>
+        <button id="btnB">Bấm B</button>
+        <div id="valB" class="result">-</div>
+      </div>
+    </div>
+
+    <div id="message"></div>
+  </div>
+
+<script>
+  const btnA = document.getElementById('btnA');
+  const btnB = document.getElementById('btnB');
+  const valA = document.getElementById('valA');
+  const valB = document.getElementById('valB');
+  const message = document.getElementById('message');
+  const container = document.querySelector('.container');
+
+  let playCount = 0;       // tổng số lượt chơi
+  let consecutiveMiss = 0; // số lần liên tiếp không trùng
+  let lastB = null;        // lưu giá trị gần nhất của B
+
+  function createHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = '💖';
+    heart.style.left = Math.random() * 80 + '%';
+    heart.style.bottom = '10px';
+    container.appendChild(heart);
+    setTimeout(() => heart.remove(), 2500);
+  }
+
+  btnB.addEventListener('click', () => {
+    const n = Math.floor(Math.random() * 101); // 0-100 ngẫu nhiên
+    valB.textContent = n;
+    lastB = n;
+    check();
+  });
+
+  btnA.addEventListener('click', () => {
+    if (lastB !== null) {
+      // tạo số gần với B ± 2
+      let delta = Math.floor(Math.random() * 5) - 2; // -2, -1, 0, 1, 2
+      let n = Math.min(Math.max(lastB + delta, 0), 100);
+      valA.textContent = n;
+    } else {
+      // nếu B chưa bấm thì ngẫu nhiên
+      valA.textContent = Math.floor(Math.random() * 101);
+    }
+    check();
+  });
+
+  function check() {
+  const a = parseInt(valA.textContent);
+  const b = parseInt(valB.textContent);
+
+  if (!isNaN(a) && !isNaN(b)) {
+    playCount++;
+
+    let shouldMatch = false;
+
+    // Logic "duyên định"
+    if (playCount <= 2) {
+      shouldMatch = false; // hai lần đầu không trùng
+    } else if (consecutiveMiss >= 2) {
+      shouldMatch = true; // sau 2 lần trượt thì chắc chắn trùng
+    }
+
+    if (shouldMatch) {
+      valA.textContent = b; // ép trùng
+      message.textContent = 'Mình vẫn còn duyên, chưa chia tay được 💖';
+      for (let i = 0; i < 12; i++) setTimeout(createHeart, i * 150);
+
+      // RESET cả A và B
+      valA.textContent = '-';
+      valB.textContent = '-';
+      lastB = null;
+      playCount = 0;
+      consecutiveMiss = 0;
+
+    } else {
+      if (a === b) {
+        message.textContent = 'Mình vẫn còn duyên, chưa chia tay được 💖';
+        for (let i = 0; i < 12; i++) setTimeout(createHeart, i * 150);
+
+        // RESET cả A và B
+        valA.textContent = '-';
+        valB.textContent = '-';
+        lastB = null;
+        playCount = 0;
+        consecutiveMiss = 0;
+
+      } else {
+        message.textContent = 'Không trùng rồi 😅 thử lại nha~';
+        consecutiveMiss++;
+      }
+    }
+  }
+}
+
+</script>
+</body>
+</html>
